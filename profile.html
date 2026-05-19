@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - AI Voice Detector</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-microphone-alt"></i> AiVoiceDetect
+            </div>
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Upload Audio</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="fas fa-waveform-lines"></i>
+                    <span>AI Detection</span>
+                </a>
+                <a href="history.html" class="sidebar-item">
+                    <i class="fas fa-history"></i>
+                    <span>Detection History</span>
+                </a>
+                <a href="statistics.html" class="sidebar-item">
+                    <i class="fas fa-bar-chart"></i>
+                    <span>Statistics</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="profile.html" class="sidebar-item active">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <hr style="border: none; border-top: 1px solid var(--border-color); margin: 20px 0;">
+                <a href="#" class="sidebar-item" data-action="logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div style="grid-column: 2; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 2; min-height: 100vh;">
+            <!-- TOP NAVBAR -->
+            <div class="dashboard-navbar">
+                <div class="navbar-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <div class="navbar-actions">
+                    <button class="navbar-icon" data-action="toggleTheme"><i class="fas fa-moon"></i></button>
+                    <button class="navbar-icon"><i class="fas fa-bell"></i><span class="notification-badge">3</span></button>
+                    <div class="user-menu">
+                        <div class="user-avatar">DU</div>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD CONTENT -->
+            <div class="dashboard-content">
+                <!-- PROFILE HEADER -->
+                <div class="panel" style="text-align: center; margin-bottom: 30px;">
+                    <div style="margin-bottom: 30px;">
+                        <div style="width: 120px; height: 120px; margin: 0 auto 20px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; font-weight: 900;">
+                            DU
+                        </div>
+                        <h1 style="font-size: 28px; font-weight: 800; margin-bottom: 10px;">Demo User</h1>
+                        <p style="color: var(--secondary-color); font-size: 14px; margin-bottom: 20px;">demo@voicedetector.com</p>
+                        <p style="color: var(--text-secondary); font-size: 13px;">Member since January 2026</p>
+                    </div>
+                    <button class="btn-primary" style="width: fit-content; margin: 0 auto;">
+                        <i class="fas fa-camera"></i> Upload Avatar
+                    </button>
+                </div>
+
+                <!-- STATISTICS GRID -->
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Detections</div>
+                        <div class="stat-value"><span class="animated-number" data-value="247">0</span></div>
+                        <div class="stat-change"><i class="fas fa-audio"></i> Since joining</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Fake Voices Found</div>
+                        <div class="stat-value"><span class="animated-number" data-value="73">0</span></div>
+                        <div class="stat-change" style="color: var(--accent-color);"><i class="fas fa-alert-circle"></i> Threats detected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Real Voices</div>
+                        <div class="stat-value"><span class="animated-number" data-value="174">0</span></div>
+                        <div class="stat-change" style="color: var(--success-color);"><i class="fas fa-check"></i> Verified authentic</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Avg Confidence</div>
+                        <div class="stat-value"><span class="animated-number" data-value="94">0</span>%</div>
+                        <div class="stat-change"><i class="fas fa-star"></i> Excellent accuracy</div>
+                    </div>
+                </div>
+
+                <!-- SUBSCRIPTION & PLAN -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Subscription Plan</h3>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+                        <!-- Current Plan -->
+                        <div style="border: 2px solid var(--primary-color); border-radius: 12px; padding: 25px; position: relative;">
+                            <div style="position: absolute; top: -12px; left: 20px; background: var(--dark-bg); padding: 0 10px;">
+                                <span class="status-badge completed" style="padding: 4px 12px;">Current Plan</span>
+                            </div>
+                            <h4 style="font-size: 20px; margin-bottom: 10px; margin-top: 10px;">Professional</h4>
+                            <div style="font-size: 36px; font-weight: 900; margin-bottom: 20px; color: var(--secondary-color);">$29<span style="font-size: 14px; color: var(--text-secondary);">/month</span></div>
+                            <ul style="list-style: none; margin-bottom: 20px;">
+                                <li style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                                    <i class="fas fa-check" style="color: var(--success-color);"></i> Unlimited detections
+                                </li>
+                                <li style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                                    <i class="fas fa-check" style="color: var(--success-color);"></i> Priority support
+                                </li>
+                                <li style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                                    <i class="fas fa-check" style="color: var(--success-color);"></i> Advanced analytics
+                                </li>
+                                <li style="display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: 14px;">
+                                    <i class="fas fa-check" style="color: var(--success-color);"></i> API access
+                                </li>
+                            </ul>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 15px;">Renews on March 15, 2026</p>
+                            <button class="btn-secondary" style="width: 100%; padding: 10px;">Manage Billing</button>
+                        </div>
+
+                        <!-- Enterprise -->
+                        <div style="border: 1px solid var(--border-color); border-radius: 12px; padding: 25px;">
+                            <h4 style="font-size: 20px; margin-bottom: 10px;">Enterprise</h4>
+                            <div style="font-size: 28px; font-weight: 900; margin-bottom: 20px; color: var(--text-secondary);">Custom</div>
+                            <ul style="list-style: none; margin-bottom: 20px;">
+                                <li style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                                    <i class="fas fa-check"></i> Everything in Professional
+                                </li>
+                                <li style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                                    <i class="fas fa-check"></i> Dedicated support
+                                </li>
+                                <li style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                                    <i class="fas fa-check"></i> Custom integrations
+                                </li>
+                                <li style="display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: 14px;">
+                                    <i class="fas fa-check"></i> SLA guarantee
+                                </li>
+                            </ul>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 15px;">Contact sales for pricing</p>
+                            <button class="btn-outline" style="width: 100%; padding: 10px;">Contact Sales</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RECENT ACTIVITY -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Recent Activity</h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <div style="padding: 15px; background: rgba(0, 128, 255, 0.05); border-radius: 8px; border-left: 3px solid var(--primary-color); display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="font-weight: 600; margin-bottom: 5px;"><i class="fas fa-file-audio"></i> Audio detection completed</p>
+                                <p style="font-size: 12px; color: var(--text-secondary);">2 minutes ago</p>
+                            </div>
+                            <span class="status-badge completed">Success</span>
+                        </div>
+                        <div style="padding: 15px; background: rgba(0, 128, 255, 0.05); border-radius: 8px; border-left: 3px solid var(--primary-color); display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="font-weight: 600; margin-bottom: 5px;"><i class="fas fa-sign-in-alt"></i> Signed in from Chrome</p>
+                                <p style="font-size: 12px; color: var(--text-secondary);">1 hour ago</p>
+                            </div>
+                            <span style="font-size: 12px; color: var(--text-secondary);">Windows</span>
+                        </div>
+                        <div style="padding: 15px; background: rgba(0, 128, 255, 0.05); border-radius: 8px; border-left: 3px solid var(--primary-color); display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="font-weight: 600; margin-bottom: 5px;"><i class="fas fa-cog"></i> Updated account settings</p>
+                                <p style="font-size: 12px; color: var(--text-secondary);">3 days ago</p>
+                            </div>
+                            <span style="font-size: 12px; color: var(--text-secondary);">Settings</span>
+                        </div>
+                        <div style="padding: 15px; background: rgba(0, 128, 255, 0.05); border-radius: 8px; border-left: 3px solid var(--primary-color); display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="font-weight: 600; margin-bottom: 5px;"><i class="fas fa-user-plus"></i> Account created</p>
+                                <p style="font-size: 12px; color: var(--text-secondary);">January 15, 2026</p>
+                            </div>
+                            <span style="font-size: 12px; color: var(--text-secondary);">Welcome</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

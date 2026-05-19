@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Voice Detector - Detect AI-Generated Voices</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- LOADING SCREEN -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-container">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">Initializing Voice Detection System...</p>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <i class="fas fa-microphone-alt"></i> AiVoiceDetect
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#features" class="nav-link">Features</a></li>
+                <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+         G       <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="login.html" class="btn-secondary">Login</a>
+                <a href="signup.html" class="btn-primary">Get Started</a>
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ANIMATED BACKGROUND -->
+    <div class="animated-background">
+        <div class="particle particle-1"></div>
+        <div class="particle particle-2"></div>
+        <div class="particle particle-3"></div>
+        <div class="particle particle-4"></div>
+        <div class="particle particle-5"></div>
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="hero section">
+        <div class="hero-content container">
+            <div class="hero-text">
+                <h1 class="hero-title">Protect the World From<br><span class="gradient-text">AI-Generated Fake Voices</span></h1>
+                <p class="hero-subtitle">Advanced artificial intelligence technology to detect deepfakes and synthetic voice generation with military-grade accuracy.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary btn-lg" onclick="window.location.href='dashboard.html'">
+                        <i class="fas fa-play"></i> Start Detecting
+                    </button>
+                    <button class="btn-secondary btn-lg" onclick="scrollToSection('demo')">
+                        <i class="fas fa-play-circle"></i> Watch Demo
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="mic-animation">
+                    <div class="mic-outer">
+                        <div class="mic-inner">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                    </div>
+                    <div class="sound-wave"></div>
+                    <div class="sound-wave sound-wave-2"></div>
+                    <div class="sound-wave sound-wave-3"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features" class="features section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Powerful Features</h2>
+                <p class="section-subtitle">Advanced AI technology for voice authentication</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                    <h3>AI Voice Detection</h3>
+                    <p>Advanced machine learning algorithms detect AI-generated voices with pinpoint accuracy in real-time.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-mask"></i></div>
+                    <h3>Deepfake Analysis</h3>
+                    <p>Identify deepfake audio and synthetic voice generation with comprehensive audio spectrum analysis.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-radio"></i></div>
+                    <h3>Real-Time Monitoring</h3>
+                    <p>Monitor live audio streams and detect synthetic voices as they happen with instant alerts.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Threat Intelligence</h3>
+                    <p>Get detailed threat analysis, confidence scores, and security recommendations for detected voices.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-wave-square"></i></div>
+                    <h3>Waveform Visualization</h3>
+                    <p>Beautiful real-time waveform visualization with frequency analysis and spectral data display.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>AI Accuracy Reports</h3>
+                    <p>Detailed analytics and reporting with historical data tracking and accuracy metrics over time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS SECTION -->
+    <section id="how-it-works" class="how-it-works section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">How It Works</h2>
+                <p class="section-subtitle">Three simple steps to detect AI voices</p>
+            </div>
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">01</div>
+                    <div class="step-content">
+                        <h3>Upload Audio</h3>
+                        <p>Upload your audio file or record directly. Supports MP3, WAV, OGG, and more formats.</p>
+                        <div class="step-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                    </div>
+                </div>
+                <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                <div class="step">
+                    <div class="step-number">02</div>
+                    <div class="step-content">
+                        <h3>AI Analyzes Voice</h3>
+                        <p>Our neural networks analyze voice patterns, frequency, and synthesis indicators instantly.</p>
+                        <div class="step-icon"><i class="fas fa-brain"></i></div>
+                    </div>
+                </div>
+                <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                <div class="step">
+                    <div class="step-number">03</div>
+                    <div class="step-content">
+                        <h3>Get Results</h3>
+                        <p>Receive detailed detection results with confidence scores and threat assessment.</p>
+                        <div class="step-icon"><i class="fas fa-check-circle"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEMO SECTION -->
+    <section id="demo" class="demo-section section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Live Detection Demo</h2>
+                <p class="section-subtitle">See AI Voice Detection in action</p>
+            </div>
+            <div class="demo-container">
+                <div class="demo-waveform">
+                    <canvas id="demoWaveform" class="waveform-canvas"></canvas>
+                    <div class="waveform-label">Real-Time Frequency Analysis</div>
+                </div>
+                <div class="demo-results">
+                    <div class="result-item">
+                        <span class="result-label">Fake Voice Detection</span>
+                        <div class="progress-circle">
+                            <svg viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(0, 255, 200, 0.1)" stroke-width="8"/>
+                                <circle class="progress-ring" cx="60" cy="60" r="54" fill="none" stroke="url(#grad1)" stroke-width="8" style="stroke-dasharray: 0 339.29; animation: fillProgress 2s ease-out forwards;"/>
+                                <defs>
+                                    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#ff006e;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#ff4500;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="circle-value"><span class="animated-number" data-value="87">0</span>%</span>
+                        </div>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Real Voice Detection</span>
+                        <div class="progress-circle">
+                            <svg viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(0, 255, 200, 0.1)" stroke-width="8"/>
+                                <circle class="progress-ring" cx="60" cy="60" r="54" fill="none" stroke="url(#grad2)" stroke-width="8" style="stroke-dasharray: 38.9 339.29; animation: fillProgress 2s ease-out forwards;"/>
+                                <defs>
+                                    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#00ff88;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#00ffdd;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="circle-value"><span class="animated-number" data-value="13">0</span>%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-info">
+                    <div class="info-badge info-badge-danger">
+                        <i class="fas fa-exclamation-triangle"></i> FAKE VOICE DETECTED
+                    </div>
+                    <div class="confidence-score">
+                        <span class="confidence-label">Confidence Score</span>
+                        <span class="confidence-value">94.2%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS SECTION -->
+    <section id="about" class="testimonials section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Trusted by Industry Leaders</h2>
+                <p class="section-subtitle">See what our users have to say</p>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">"AI Voice Detector has become essential for our security operations. The accuracy is unmatched."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">SJ</div>
+                        <div class="author-info">
+                            <p class="author-name">Sarah Johnson</p>
+                            <p class="author-role">Security Director, TechCorp</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">"The real-time detection capabilities helped us prevent multiple security breaches. Highly recommended!"</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">MK</div>
+                        <div class="author-info">
+                            <p class="author-name">Michael Kumar</p>
+                            <p class="author-role">CTO, SecureAudio Inc</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">"Outstanding performance and customer support. This is the future of voice authentication."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">EC</div>
+                        <div class="author-info">
+                            <p class="author-name">Emily Chen</p>
+                            <p class="author-role">Head of AI, FutureSafe</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section id="contact" class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Protect Your Organization?</h2>
+                <p class="cta-subtitle">Start detecting AI-generated voices today with a free trial. No credit card required.</p>
+                <div class="cta-buttons">
+                    <button class="btn-primary btn-lg" onclick="window.location.href='signup.html'">Get Started Free</button>
+                    <button class="btn-secondary btn-lg">Contact Sales</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h4>AI Voice Detector</h4>
+                <p>Detecting AI-generated voices with military-grade precision.</p>
+                <div class="social-links">
+                    <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+                    <a href="#" title="Discord"><i class="fab fa-discord"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#">Pricing</a></li>
+                    <li><a href="#">Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Security</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AI Voice Detector. All rights reserved. | Detecting Deepfakes Since 2026</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="js/script.js"></script>
+    <script>
+        function drawWaveform() {
+            const canvas = document.getElementById('demoWaveform');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            let time = 0;
+            function animate() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let x = 0; x < canvas.width; x++) {
+                    const y = canvas.height / 2 + Math.sin(x * 0.02 + time) * Math.cos(time * 0.01) * 30;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = '#00ffdd';
+                ctx.stroke();
+                time += 0.1;
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+        window.addEventListener('load', drawWaveform);
+    </script>
+</body>
+</html>

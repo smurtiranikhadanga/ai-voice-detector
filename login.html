@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AI Voice Detector</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="animated-background">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; position: relative; z-index: 2;">
+        <div style="max-width: 420px; width: 100%;">
+            <!-- Logo -->
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h1 style="font-size: 32px; font-weight: 900; font-family: var(--font-display); letter-spacing: -1px; margin-bottom: 10px;">
+                    <span style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AiVoiceDetect</span>
+                </h1>
+                <p style="color: var(--text-secondary); font-size: 14px;">Secure AI Voice Detection Platform</p>
+            </div>
+
+            <!-- Login Card -->
+            <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 40px; backdrop-filter: blur(10px);">
+                <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 30px;">Welcome Back</h2>
+
+                <form id="loginForm">
+                    <!-- Email Field -->
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" id="loginEmail" class="form-input" placeholder="your@email.com" required>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="password-toggle">
+                            <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required>
+                            <i class="fas fa-eye-slash toggle-icon"></i>
+                        </div>
+                    </div>
+
+                    <!-- Remember Me & Forgot Password -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; font-size: 14px;">
+                        <label class="form-checkbox">
+                            <input type="checkbox" id="rememberMe">
+                            <label for="rememberMe" style="margin: 0;">Remember me</label>
+                        </label>
+                        <a href="forgot-password.html" style="color: var(--primary-color); text-decoration: none;">Forgot password?</a>
+                    </div>
+
+                    <!-- Login Button -->
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; margin-bottom: 20px;">
+                        Sign In
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div style="display: flex; align-items: center; margin: 30px 0; gap: 15px;">
+                    <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+                    <span style="color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Or continue with</span>
+                    <div style="flex: 1; height: 1px; background: var(--border-color);"></div>
+                </div>
+
+                <!-- Social Buttons -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;">
+                    <button class="btn-outline" style="width: 100%; padding: 12px;">
+                        <i class="fab fa-google"></i> Google
+                    </button>
+                    <button class="btn-outline" style="width: 100%; padding: 12px;">
+                        <i class="fab fa-github"></i> GitHub
+                    </button>
+                </div>
+
+                <!-- Signup Link -->
+                <p style="text-align: center; color: var(--text-secondary); font-size: 14px;">
+                    Don't have an account? <a href="signup.html" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Create one</a>
+                </p>
+            </div>
+
+            <!-- Demo Credentials -->
+            <div style="background: rgba(0, 255, 221, 0.05); border: 1px solid rgba(0, 255, 221, 0.2); border-radius: 12px; padding: 16px; margin-top: 20px; font-size: 12px; color: var(--text-secondary);">
+                <p style="margin-bottom: 8px;"><strong style="color: var(--secondary-color);">Demo Credentials:</strong></p>
+                <p>Email: demo@voicedetector.com</p>
+                <p>Password: Demo@123</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const result = authSystem.login(email, password);
+            
+            if (result.success) {
+                showToast('Login successful!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            } else {
+                showToast(result.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

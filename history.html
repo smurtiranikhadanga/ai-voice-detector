@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection History - AI Voice Detector</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-microphone-alt"></i> AiVoiceDetect
+            </div>
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="sidebar-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Upload Audio</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="fas fa-waveform-lines"></i>
+                    <span>AI Detection</span>
+                </a>
+                <a href="history.html" class="sidebar-item active">
+                    <i class="fas fa-history"></i>
+                    <span>Detection History</span>
+                </a>
+                <a href="statistics.html" class="sidebar-item">
+                    <i class="fas fa-bar-chart"></i>
+                    <span>Statistics</span>
+                </a>
+                <a href="#" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="profile.html" class="sidebar-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <hr style="border: none; border-top: 1px solid var(--border-color); margin: 20px 0;">
+                <a href="#" class="sidebar-item" data-action="logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div style="grid-column: 2; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 2; min-height: 100vh;">
+            <!-- TOP NAVBAR -->
+            <div class="dashboard-navbar">
+                <div class="navbar-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchHistory" placeholder="Search detections...">
+                </div>
+                <div class="navbar-actions">
+                    <button class="navbar-icon" data-action="toggleTheme"><i class="fas fa-moon"></i></button>
+                    <button class="navbar-icon"><i class="fas fa-bell"></i><span class="notification-badge">3</span></button>
+                    <div class="user-menu">
+                        <div class="user-avatar">DU</div>
+                        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD CONTENT -->
+            <div class="dashboard-content">
+                <div style="margin-bottom: 30px;">
+                    <h1 style="font-size: 28px; font-weight: 800; font-family: var(--font-display); margin-bottom: 10px;">
+                        <span class="gradient-text">Detection History</span>
+                    </h1>
+                    <p style="color: var(--text-secondary);">View and manage all your voice detections.</p>
+                </div>
+
+                <!-- FILTERS -->
+                <div class="panel" style="margin-bottom: 30px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div style="display: flex; gap: 10px;">
+                            <select class="form-select" style="flex: 1;">
+                                <option value="">All Results</option>
+                                <option value="fake">Fake Voices</option>
+                                <option value="real">Real Voices</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <select class="form-select" style="flex: 1;">
+                                <option value="">Sort By</option>
+                                <option value="date-desc">Newest First</option>
+                                <option value="date-asc">Oldest First</option>
+                                <option value="confidence">Confidence</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" onclick="exportAsCSV()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HISTORY TABLE -->
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Audio File</th>
+                                    <th>Result</th>
+                                    <th>Confidence</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTable">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- EMPTY STATE -->
+                <div id="emptyState" style="text-align: center; padding: 60px 20px; display: none;">
+                    <i class="fas fa-inbox" style="font-size: 64px; color: var(--primary-color); margin-bottom: 20px; opacity: 0.5;"></i>
+                    <h3 style="font-size: 20px; margin-bottom: 10px;">No Detection History</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 30px;">You haven't uploaded any audio files yet. Get started by uploading your first file.</p>
+                    <a href="dashboard.html" class="btn-primary">Upload Audio</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        function populateHistoryTable() {
+            const table = document.getElementById('historyTable');
+            const emptyState = document.getElementById('emptyState');
+            const detections = detectionHistory.getAll();
+            
+            if (detections.length === 0) {
+                emptyState.style.display = 'block';
+                table.parentElement.parentElement.style.display = 'none';
+                return;
+            }
+            
+            table.innerHTML = detections.map((d, index) => `
+                <tr>
+                    <td><strong>${d.fileName}</strong></td>
+                    <td><span class="status-badge ${d.result === 'fake' ? 'failed' : 'completed'}">${d.result.toUpperCase()}</span></td>
+                    <td>${d.confidence}%</td>
+                    <td>${formatDate(d.date)}</td>
+                    <td><span class="status-badge completed"><i class="fas fa-check"></i> Completed</span></td>
+                    <td>
+                        <button class="btn-outline" style="padding: 6px 12px; font-size: 12px; margin-right: 5px;">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn-outline" style="padding: 6px 12px; font-size: 12px; color: var(--accent-color);">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        populateHistoryTable();
+
+        // Search
+        document.getElementById('searchHistory').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#historyTable tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

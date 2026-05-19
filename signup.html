@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - AI Voice Detector</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="animated-background">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; position: relative; z-index: 2;">
+        <div style="max-width: 480px; width: 100%;">
+            <!-- Logo -->
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h1 style="font-size: 32px; font-weight: 900; font-family: var(--font-display); letter-spacing: -1px; margin-bottom: 10px;">
+                    <span style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AiVoiceDetect</span>
+                </h1>
+                <p style="color: var(--text-secondary); font-size: 14px;">Create your AI Voice Detection Account</p>
+            </div>
+
+            <!-- Signup Card -->
+            <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 40px; backdrop-filter: blur(10px);">
+                <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 30px;">Get Started</h2>
+
+                <form id="signupForm">
+                    <!-- Name Field -->
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="signupName" class="form-input" placeholder="John Doe" required>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" id="signupEmail" class="form-input" placeholder="your@email.com" required>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="password-toggle">
+                            <input type="password" id="signupPassword" class="form-input" placeholder="••••••••" data-strength data-validate required>
+                            <i class="fas fa-eye-slash toggle-icon"></i>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                        </div>
+                        <span class="strength-text">Weak</span>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <div class="password-toggle">
+                            <input type="password" id="confirmPassword" class="form-input" placeholder="••••••••" required>
+                            <i class="fas fa-eye-slash toggle-icon"></i>
+                        </div>
+                    </div>
+
+                    <!-- Terms Checkbox -->
+                    <label class="form-checkbox" style="margin-bottom: 30px;">
+                        <input type="checkbox" id="agreeTerms" required>
+                        <label for="agreeTerms" style="margin: 0; color: var(--text-secondary); font-size: 13px;">
+                            I agree to the <a href="#" style="color: var(--primary-color); text-decoration: none;">Terms of Service</a> and <a href="#" style="color: var(--primary-color); text-decoration: none;">Privacy Policy</a>
+                        </label>
+                    </label>
+
+                    <!-- Signup Button -->
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; margin-bottom: 20px;">
+                        Create Account
+                    </button>
+                </form>
+
+                <!-- Login Link -->
+                <p style="text-align: center; color: var(--text-secondary); font-size: 14px;">
+                    Already have an account? <a href="login.html" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            const result = authSystem.signup(name, email, password, confirmPassword);
+            
+            if (result.success) {
+                showToast('Account created successfully!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1500);
+            } else {
+                showToast(result.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>
