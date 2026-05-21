@@ -14,9 +14,20 @@ class AuthSystem {
 
     loadUsers() {
         const users = localStorage.getItem('voiceDetectorUsers');
-        return users ? JSON.parse(users) : [
-            { id: 1, email: 'demo@voicedetector.com', password: 'Demo@123', name: 'Demo User', avatar: 'DU' },
-        ];
+        if (!users) {
+            return [
+                { id: 1, email: 'demo@voicedetector.com', password: 'Demo@123', name: 'Demo User', avatar: 'DU' },
+            ];
+        }
+
+        try {
+            return JSON.parse(users);
+        } catch {
+            localStorage.removeItem('voiceDetectorUsers');
+            return [
+                { id: 1, email: 'demo@voicedetector.com', password: 'Demo@123', name: 'Demo User', avatar: 'DU' },
+            ];
+        }
     }
 
     saveUsers() {
@@ -25,7 +36,16 @@ class AuthSystem {
 
     loadCurrentUser() {
         const user = localStorage.getItem('voiceDetectorCurrentUser');
-        return user ? JSON.parse(user) : null;
+        if (!user) {
+            return null;
+        }
+
+        try {
+            return JSON.parse(user);
+        } catch {
+            localStorage.removeItem('voiceDetectorCurrentUser');
+            return null;
+        }
     }
 
     saveCurrentUser(user) {
@@ -65,13 +85,15 @@ class AuthSystem {
     }
 
     login(email, password) {
-        const user = this.users.find(u => u.email === email && u.password === password);
+        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedPassword = password.trim();
+        const user = this.users.find(u => u.email === normalizedEmail && u.password === normalizedPassword);
 
         if (!user) {
             return { success: false, message: 'Invalid email or password' };
         }
 
-        this.saveCurrentUser({ ...user, password: undefined });
+        this.saveCurrentUser({ ...user, email: normalizedEmail, password: undefined });
         return { success: true, message: 'Login successful', user };
     }
 
@@ -104,6 +126,102 @@ class AuthSystem {
         this.saveUsers();
         return { success: true, message: 'Password reset successful' };
     }
+}
+
+// Chat helpers
+function appendChatMessage(who, htmlContent) {
+    const container = document.getElementById('chatMessages');
+    if (!container) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = `chat-message ${who === 'user' ? 'user' : 'ai'}`;
+    const badge = document.createElement('div');
+    badge.className = who === 'user' ? 'message-badge user-badge' : 'message-badge';
+    badge.textContent = who === 'user' ? 'You' : 'AI';
+    const body = document.createElement('div');
+    body.className = 'message-body';
+    body.innerHTML = htmlContent;
+    wrapper.appendChild(badge);
+    wrapper.appendChild(body);
+    container.appendChild(wrapper);
+    container.scrollTop = container.scrollHeight;
+}
+
+async function sendChatPrompt() {
+    const promptEl = document.getElementById('chatPrompt');
+    if (!promptEl) return;
+    const text = promptEl.value.trim();
+    if (!text) return;
+    appendChatMessage('user', `<p>${escapeHtml(text)}</p>`);
+    promptEl.value = '';
+    await performAssistantAction(text);
+}
+
+function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+async function performAssistantAction(prompt) {
+    const p = prompt.toLowerCase();
+
+    if (/last.*(record|recording|recorded|latest)/.test(p) || /latest/.test(p)) {
+        const latest = detectionHistory.getAll()[0];
+        if (!latest) {
+            appendChatMessage('ai', '<p>I could not find any recordings yet. Please record or upload audio first.</p>');
+            return;
+        }
+        const html = `
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <strong>${latest.fileName}</strong>
+                <div>Result: <strong>${latest.result.toUpperCase()}</strong> — ${latest.percentage}%</div>
+                <div>Confidence: ${latest.confidence}% — Threat: ${latest.threat}</div>
+                <audio controls src="${latest.audioDataUrl}"></audio>
+                <div style="color:var(--text-secondary); font-size:13px;">${latest.reason || ''}</div>
+            </div>`;
+        appendChatMessage('ai', html);
+        return;
+    }
+
+    if (/play.*(last|latest|record)/.test(p) || /play audio/.test(p) || /listen/.test(p)) {
+        const latest = detectionHistory.getAll()[0];
+        if (!latest || !latest.audioDataUrl) {
+            appendChatMessage('ai', '<p>No playable audio found. Please record or upload first.</p>');
+            return;
+        }
+        try {
+            const audio = new Audio(latest.audioDataUrl);
+            audio.play().catch(() => {});
+            appendChatMessage('ai', '<p>Playing the latest recording for you.</p>');
+        } catch (e) {
+            appendChatMessage('ai', '<p>Unable to play audio in this browser.</p>');
+        }
+        return;
+    }
+
+    if (/analy(z|s)e|explain/.test(p)) {
+        // If there's selected audio, run analysis
+        if (selectedAudioFile || recordedAudioBlob) {
+            appendChatMessage('ai', '<p>Analyzing the current audio now — this may take a moment.</p>');
+            await analyzeSelectedAudio();
+            const latest = detectionHistory.getAll()[0];
+            if (latest) {
+                const html = `
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <strong>${latest.fileName}</strong>
+                        <div>Result: <strong>${latest.result.toUpperCase()}</strong> — ${latest.percentage}%</div>
+                        <div>Confidence: ${latest.confidence}% — Threat: ${latest.threat}</div>
+                        <audio controls src="${latest.audioDataUrl}"></audio>
+                        <div style="color:var(--text-secondary); font-size:13px;">${latest.reason || ''}</div>
+                    </div>`;
+                appendChatMessage('ai', html);
+            }
+        } else {
+            appendChatMessage('ai', '<p>No audio selected. Please upload or record audio first.</p>');
+        }
+        return;
+    }
+
+    // Default assistant reply
+    appendChatMessage('ai', `<p>I can help analyze recordings, play the latest audio, or show statistics. Try commands like "Play last recording", "Analyze current audio", or "Show last recorded data".</p>`);
 }
 
 const authSystem = new AuthSystem();
@@ -210,6 +328,19 @@ class ThemeSystem {
 
 const themeSystem = new ThemeSystem();
 
+let selectedAudioFile = null;
+let selectedAudioDataUrl = null;
+let recordedAudioBlob = null;
+let recordedChunks = [];
+let mediaRecorder = null;
+let audioContext = null;
+let analyserNode = null;
+let recordingStream = null;
+let animationFrameId = null;
+let isRecording = false;
+let waveformCanvas = null;
+let pitchCanvas = null;
+
 // ========================================
 // DETECTION HISTORY SYSTEM
 // ========================================
@@ -221,7 +352,14 @@ class DetectionHistory {
 
     load() {
         const data = localStorage.getItem('voiceDetectorHistory');
-        return data ? JSON.parse(data) : [];
+        if (!data) return [];
+
+        try {
+            return JSON.parse(data);
+        } catch {
+            localStorage.removeItem('voiceDetectorHistory');
+            return [];
+        }
     }
 
     save() {
@@ -239,6 +377,10 @@ class DetectionHistory {
             date: new Date().toISOString(),
             duration: detection.duration || 0,
             threat: detection.threat || 'medium',
+            engine: detection.engine || 'local',
+            reason: detection.reason || '',
+            features: detection.features || {},
+            audioDataUrl: detection.audioDataUrl || null,
         };
 
         this.detections.unshift(newDetection);
@@ -311,6 +453,7 @@ async function syncHistoryWithBackend() {
 document.addEventListener('DOMContentLoaded', function() {
     initNavigation();
     initSidebar();
+    initNavbarActions();
     initAnimations();
     initForms();
     initModals();
@@ -609,19 +752,50 @@ function initDashboard() {
     // Update stats
     updateDashboardStats();
 
-    // Setup profile menu
-    const userMenu = document.querySelector('.user-menu');
-    if (userMenu) {
-        userMenu.addEventListener('click', () => {
-            showModal('userProfileModal');
-        });
-    }
+    // Profile menu actions are handled by top bar navigation events.
 
     // Setup logout button
     const logoutBtn = document.querySelector('[data-action="logout"]');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
             authSystem.logout();
+        });
+    }
+
+    // Chat prompt Enter key + actions
+    const promptEl = document.getElementById('chatPrompt');
+    const analyzeBtn = document.querySelector('[data-action="analyze"]');
+    const recordBtn = document.querySelector('[data-action="record"]');
+
+    if (promptEl) {
+        promptEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatPrompt();
+            }
+        });
+    }
+    const sendBtn = document.getElementById('chatSend');
+    if (sendBtn) sendBtn.addEventListener('click', sendChatPrompt);
+
+    if (analyzeBtn) {
+        // prefer analysis flow inside chat
+        analyzeBtn.addEventListener('click', async () => {
+            await analyzeSelectedAudio();
+            const latest = detectionHistory.getAll()[0];
+            if (latest) {
+                const html = `<div><strong>${latest.fileName}</strong><p>${latest.result.toUpperCase()} (${latest.percentage}%)</p><audio controls src="${latest.audioDataUrl}"></audio><p style=\"color:var(--text-secondary);\">${latest.reason || ''}</p></div>`;
+                appendChatMessage('ai', html);
+            }
+        });
+    }
+
+    if (recordBtn) {
+        recordBtn.addEventListener('click', async () => {
+            // start/stop handled by existing functions
+            await startRecording();
+            // show a quick user message
+            appendChatMessage('user', '<p>Recorded audio created — you can analyze it now.</p>');
         });
     }
 }
@@ -649,6 +823,19 @@ function initDetectionUpload() {
     const uploadArea = document.querySelector('.upload-area');
     const uploadInput = document.querySelector('input[type="file"]');
     const recordBtn = document.querySelector('[data-action="record"]');
+    const analyzeBtn = document.querySelector('[data-action="analyze"]');
+    const uploadStatus = document.getElementById('uploadStatus');
+    waveformCanvas = document.getElementById('dashboardWaveform') || document.getElementById('waveformChart');
+    pitchCanvas = document.getElementById('dashboardPitch');
+
+    [waveformCanvas, pitchCanvas].forEach((canvas) => {
+        if (!canvas) return;
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    });
 
     if (uploadArea && uploadInput) {
         uploadArea.addEventListener('click', () => uploadInput.click());
@@ -665,16 +852,99 @@ function initDetectionUpload() {
         uploadArea.addEventListener('drop', (e) => {
             e.preventDefault();
             uploadArea.style.borderColor = 'var(--border-color)';
-            handleFileUpload(e.dataTransfer.files[0]);
+            handleSelectedAudioFile(e.dataTransfer.files[0]);
         });
 
         uploadInput.addEventListener('change', (e) => {
-            handleFileUpload(e.target.files[0]);
+            handleSelectedAudioFile(e.target.files[0]);
         });
     }
 
     if (recordBtn) {
         recordBtn.addEventListener('click', startRecording);
+    }
+
+    if (analyzeBtn) {
+        analyzeBtn.disabled = !selectedAudioFile && !recordedAudioBlob;
+        analyzeBtn.addEventListener('click', analyzeSelectedAudio);
+    }
+
+    const uploadBtn = document.querySelector('[data-action="upload"]');
+    const playBtn = document.getElementById('playAudioBtn');
+    const audioPlayer = document.getElementById('dashboardAudioPlayer');
+
+    const showStatsBtn = document.querySelector('[data-action="show-stats"]');
+    const playLatestBtn = document.querySelector('[data-action="play-latest"]');
+
+    if (uploadBtn && uploadInput) {
+        uploadBtn.addEventListener('click', () => uploadInput.click());
+    }
+
+    if (playBtn) {
+        playBtn.disabled = !selectedAudioFile && !recordedAudioBlob;
+        playBtn.addEventListener('click', () => {
+            const src = selectedAudioDataUrl || (selectedAudioFile ? URL.createObjectURL(selectedAudioFile) : null);
+            if (!src) {
+                showToast('No audio available to play.', 'warning');
+                return;
+            }
+            if (audioPlayer) {
+                audioPlayer.src = src;
+                audioPlayer.style.display = 'block';
+                audioPlayer.play().catch(() => {});
+            }
+        });
+    }
+
+    if (showStatsBtn) {
+        showStatsBtn.addEventListener('click', () => {
+            const latest = detectionHistory.getAll()[0];
+            if (!latest) {
+                showToast('No analysis data available yet.', 'info');
+                return;
+            }
+            const analysisSummary = document.getElementById('analysisSummary');
+            if (analysisSummary) {
+                analysisSummary.innerHTML = `<strong>${latest.fileName}</strong> was flagged as <strong>${latest.result.toUpperCase()}</strong> with ${latest.confidence}% confidence. Reason: ${latest.reason || 'analysis details not available.'}`;
+            }
+        });
+    }
+
+    if (playLatestBtn) {
+        playLatestBtn.addEventListener('click', () => {
+            const latest = detectionHistory.getAll()[0];
+            const src = latest?.audioDataUrl || selectedAudioDataUrl || (selectedAudioFile ? URL.createObjectURL(selectedAudioFile) : null);
+            if (!src) {
+                showToast('No latest recording available to play.', 'warning');
+                return;
+            }
+            if (audioPlayer) {
+                audioPlayer.src = src;
+                audioPlayer.style.display = 'block';
+                audioPlayer.play().catch(() => {});
+            }
+        });
+    }
+
+    if (uploadStatus && selectedAudioFile) {
+        uploadStatus.textContent = `Selected: ${selectedAudioFile.name}`;
+    }
+}
+
+function initNavbarActions() {
+    const notifyBtn = document.querySelector('[data-action="notify"]');
+    const profileBtn = document.querySelector('[data-action="profile"]');
+
+    if (notifyBtn) {
+        notifyBtn.addEventListener('click', () => {
+            showToast('No new notifications at the moment.', 'info');
+        });
+    }
+
+    if (profileBtn) {
+        profileBtn.addEventListener('click', () => {
+            window.location.href = 'profile.html';
+        });
     }
 }
 
@@ -694,78 +964,447 @@ async function detectAudioBackend(file) {
     return response.json();
 }
 
-function handleFileUpload(file) {
-    if (!file) return;
+function arrayBufferToDataUrl(arrayBuffer, mimeType = 'audio/webm') {
+    let binary = '';
+    const bytes = new Uint8Array(arrayBuffer);
+    const chunkSize = 0x8000;
 
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+    }
+
+    return `data:${mimeType};base64,${btoa(binary)}`;
+}
+
+function extractAudioFeatures(samples, sampleRate) {
+    let sum = 0;
+    let zeroCrossings = 0;
+    let peak = 0;
+    let magnitudeSum = 0;
+
+    for (let i = 0; i < samples.length; i += 1) {
+        const value = samples[i];
+        sum += value * value;
+        peak = Math.max(peak, Math.abs(value));
+        magnitudeSum += Math.abs(value);
+        if (i > 0 && samples[i - 1] * value < 0) {
+            zeroCrossings += 1;
+        }
+    }
+
+    const rms = Math.sqrt(sum / samples.length) || 0;
+    const zcr = zeroCrossings / samples.length;
+    const spectralCentroid = magnitudeSum > 0 ? samples.reduce((acc, value, idx) => acc + Math.abs(value) * idx, 0) / (magnitudeSum * sampleRate + 1e-9) : 0;
+
+    return {
+        rms: parseFloat(rms.toFixed(5)),
+        zcr: parseFloat(zcr.toFixed(5)),
+        peak: parseFloat(peak.toFixed(5)),
+        energy: parseFloat(Math.min(1, rms * 5).toFixed(5)),
+        spectralCentroid: parseFloat((spectralCentroid * 1000).toFixed(2)),
+    };
+}
+
+function computeLocalScore(features) {
+    let score = 0.5;
+    score += Math.max(-0.3, Math.min(0.3, (features.zcr - 0.08) * 4));
+    score += Math.max(-0.25, Math.min(0.25, (features.energy - 0.15) * 1.5));
+    score += Math.max(-0.25, Math.min(0.25, (features.peak - 0.12) * 2));
+    score += Math.max(-0.15, Math.min(0.15, (features.spectralCentroid / 1000 - 0.3)));
+    return Math.max(0, Math.min(1, score));
+}
+
+function handleSelectedAudioFile(file) {
+    if (!file) return;
     if (!file.type.startsWith('audio/')) {
-        showToast('Please upload an audio file', 'error');
+        showToast('Please upload a valid audio file.', 'error');
         return;
     }
 
-    const uploadArea = document.querySelector('.upload-area');
-    uploadArea.innerHTML = '<div class="loading-spinner"></div><p>Analyzing audio...</p>';
+    selectedAudioFile = file;
+    recordedAudioBlob = null;
+    selectedAudioDataUrl = null;
 
-    setTimeout(async () => {
-        let backendResult = null;
-        try {
-            backendResult = await detectAudioBackend(file);
-        } catch (error) {
-            console.warn('Backend unavailable, falling back to local detection.', error);
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+        const arrayBuffer = event.target.result;
+        selectedAudioDataUrl = arrayBufferToDataUrl(arrayBuffer, file.type);
+        updateUploadStatus(`Selected: ${file.name}`);
+
+        const analyzeBtn = document.querySelector('[data-action="analyze"]');
+        if (analyzeBtn) analyzeBtn.disabled = false;
+
+        const playBtn = document.getElementById('playAudioBtn');
+        if (playBtn) playBtn.disabled = false;
+
+        const audioPlayer = document.getElementById('dashboardAudioPlayer');
+        if (audioPlayer) {
+            audioPlayer.src = selectedAudioDataUrl;
+            audioPlayer.style.display = 'block';
         }
 
-        let fakePercentage;
-        let realPercentage;
-        let confidence;
-        let resultType;
-        let threat;
-
-        if (backendResult && backendResult.result) {
-            resultType = backendResult.result;
-            fakePercentage = backendResult.percentage;
-            realPercentage = 100 - fakePercentage;
-            confidence = backendResult.confidence;
-            threat = backendResult.threat;
-            showToast('Backend detection completed successfully.', 'success');
-        } else {
-            fakePercentage = Math.floor(Math.random() * 40) + 60;
-            realPercentage = 100 - fakePercentage;
-            confidence = Math.floor(Math.random() * 15) + 85;
-            resultType = fakePercentage > 50 ? 'fake' : 'real';
-            threat = resultType === 'fake' ? 'high' : 'low';
-            showToast('Running demo detection locally.', 'info');
-        }
-
-        detectionHistory.add({
-            fileName: file.name,
-            fileSize: (file.size / 1024).toFixed(2),
-            result: resultType,
-            percentage: fakePercentage,
-            confidence: confidence,
-            duration: Math.floor(Math.random() * 300) + 10,
-            threat,
-        });
-
-        showDetectionResult(fakePercentage, realPercentage, confidence);
-        updateDashboardStats();
-
-        setTimeout(() => {
-            uploadArea.innerHTML = `
-                <i class="fas fa-cloud-upload-alt"></i>
-                <p>Drag and drop audio files here</p>
-                <p class="text-muted">or click to select files</p>
-                <input type="file" accept="audio/*" style="display: none;">
-            `;
-            initDetectionUpload();
-        }, 2000);
-    }, 2000);
+        showToast('Audio ready for analysis.', 'success');
+        renderWaveformFromArrayBuffer(arrayBuffer);
+    };
+    reader.readAsArrayBuffer(file);
 }
 
-function startRecording() {
-    showToast('Recording started... (Demo only)', 'info');
-    // Simulate recording
-    setTimeout(() => {
-        showToast('Recording completed', 'success');
-    }, 3000);
+function renderWaveformFromArrayBuffer(arrayBuffer) {
+    if (!waveformCanvas || !arrayBuffer) return;
+
+    if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    audioContext.decodeAudioData(arrayBuffer.slice(0), (audioBuffer) => {
+        updateWaveformAndPitch(audioBuffer);
+    }, (error) => {
+        console.warn('Unable to render waveform from file.', error);
+    });
+}
+
+function updateWaveformAndPitch(audioBuffer) {
+    updateWaveformCanvas(audioBuffer);
+    if (pitchCanvas) {
+        updatePitchCanvas(audioBuffer);
+    }
+}
+
+async function analyzeSelectedAudio() {
+    const analyzeBtn = document.querySelector('[data-action="analyze"]');
+    if (analyzeBtn) analyzeBtn.disabled = true;
+
+    const file = selectedAudioFile || (recordedAudioBlob ? new File([recordedAudioBlob], 'recording.webm', { type: 'audio/webm' }) : null);
+    if (!file) {
+        showToast('Please record or upload audio first.', 'warning');
+        if (analyzeBtn) analyzeBtn.disabled = false;
+        return;
+    }
+
+    updateUploadStatus('Analyzing audio...');
+
+    let backendResult = null;
+    let reason = '';
+    let engine = 'local-heuristic';
+    let features = null;
+    let score = null;
+
+    try {
+        backendResult = await detectAudioBackend(file);
+    } catch (error) {
+        console.warn('Backend unavailable, falling back to local detection.', error);
+    }
+
+    if (backendResult && backendResult.result) {
+        engine = backendResult.engine || 'server';
+        score = backendResult.percentage / 100;
+        reason = `Detected using ${engine} inference.`;
+    } else {
+        const rawBuffer = await file.arrayBuffer();
+        const decoded = await new Promise((resolve, reject) => {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            audioContext.decodeAudioData(rawBuffer.slice(0), resolve, reject);
+        });
+
+        features = extractAudioFeatures(decoded.getChannelData(0), decoded.sampleRate);
+        score = computeLocalScore(features);
+        reason = `Local analysis of audio features: zcr=${features.zcr}, energy=${features.energy}, peak=${features.peak}, centroid=${features.spectralCentroid}.`;
+        if (features.zcr > 0.12) {
+            reason += ' Higher zero-crossing rate suggests artificial modulation.';
+        } else {
+            reason += ' Lower zero-crossing rate is consistent with natural speech.';
+        }
+    }
+
+    const fakePercentage = Math.round(score * 100);
+    const realPercentage = 100 - fakePercentage;
+    const confidence = Math.max(60, Math.min(100, Math.round(score * 100)));
+    const resultType = fakePercentage > 50 ? 'fake' : 'real';
+    const threat = resultType === 'fake' ? 'high' : 'low';
+
+    detectionHistory.add({
+        fileName: file.name,
+        fileSize: (file.size / 1024).toFixed(2),
+        result: resultType,
+        percentage: fakePercentage,
+        confidence,
+        duration: Math.floor(Math.random() * 180) + 5,
+        threat,
+        engine,
+        reason,
+        features,
+        audioDataUrl: selectedAudioDataUrl,
+    });
+
+    showDetectionResult(fakePercentage, realPercentage, confidence);
+    updateDashboardStats();
+
+    const confidenceEl = document.getElementById('confidenceValue');
+    const resultEl = document.getElementById('resultValue');
+    const actionEl = document.getElementById('actionValue');
+    if (confidenceEl) confidenceEl.textContent = `${confidence}%`;
+    if (resultEl) resultEl.textContent = resultType.toUpperCase();
+    if (actionEl) actionEl.textContent = `Analyzed with ${engine}`;
+
+    updateUploadStatus('Analysis complete.');
+    if (analyzeBtn) analyzeBtn.disabled = false;
+}
+
+async function startRecording() {
+    const recordBtn = document.querySelector('[data-action="record"]');
+    if (!recordBtn) return;
+
+    if (isRecording) {
+        stopRecording();
+        return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Microphone access is not supported in this browser.', 'error');
+        return;
+    }
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordingStream = stream;
+        recordedAudioBlob = null;
+        selectedAudioFile = null;
+        selectedAudioDataUrl = null;
+        recordedChunks = [];
+
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.addEventListener('dataavailable', (event) => {
+            if (event.data && event.data.size > 0) {
+                recordedChunks.push(event.data);
+            }
+        });
+
+        mediaRecorder.addEventListener('stop', () => {
+            recordedAudioBlob = new Blob(recordedChunks, { type: 'audio/webm' });
+            selectedAudioFile = new File([recordedAudioBlob], 'recording.webm', { type: 'audio/webm' });
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const arrayBuffer = event.target.result;
+                try {
+                    selectedAudioDataUrl = arrayBufferToDataUrl(arrayBuffer, 'audio/webm');
+                } catch (e) {
+                    selectedAudioDataUrl = URL.createObjectURL(recordedAudioBlob);
+                }
+
+                updateUploadStatus('Recorded audio ready. Press Analyze to predict.');
+                const analyzeBtn = document.querySelector('[data-action="analyze"]');
+                if (analyzeBtn) analyzeBtn.disabled = false;
+                const playBtn = document.getElementById('playAudioBtn');
+                if (playBtn) playBtn.disabled = false;
+                const audioPlayer = document.getElementById('dashboardAudioPlayer');
+                if (audioPlayer) {
+                    audioPlayer.src = selectedAudioDataUrl;
+                    audioPlayer.style.display = 'block';
+                }
+
+                if (arrayBuffer instanceof ArrayBuffer) {
+                    renderWaveformFromArrayBuffer(arrayBuffer);
+                }
+            };
+            reader.readAsArrayBuffer(recordedAudioBlob);
+        });
+
+        mediaRecorder.start();
+        isRecording = true;
+
+        const recordLabel = recordBtn.querySelector('.record-label');
+        recordBtn.classList.add('recording');
+        if (recordLabel) recordLabel.textContent = 'Stop Recording';
+
+        showToast('Recording started. Speak now.', 'success');
+        initRecordingVisualizer(stream);
+    } catch (error) {
+        showToast('Unable to start microphone capture.', 'error');
+        console.error(error);
+    }
+}
+
+function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+    }
+
+    if (recordingStream) {
+        recordingStream.getTracks().forEach((track) => track.stop());
+        recordingStream = null;
+    }
+
+    if (audioContext) {
+        audioContext.suspend();
+    }
+
+    if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+    }
+
+    const recordBtn = document.querySelector('[data-action="record"]');
+    if (recordBtn) {
+        recordBtn.classList.remove('recording');
+        const label = recordBtn.querySelector('.record-label');
+        if (label) label.textContent = 'Record Voice';
+    }
+
+    isRecording = false;
+}
+
+function initRecordingVisualizer(stream) {
+    if (!waveformCanvas) return;
+
+    if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    analyserNode = audioContext.createAnalyser();
+    analyserNode.fftSize = 2048;
+    const source = audioContext.createMediaStreamSource(stream);
+    source.connect(analyserNode);
+    drawRecordingWaveform();
+}
+
+function drawRecordingWaveform() {
+    if (!waveformCanvas || !analyserNode) return;
+    const ctx = waveformCanvas.getContext('2d');
+    const bufferLength = analyserNode.fftSize;
+    const dataArray = new Uint8Array(bufferLength);
+    analyserNode.getByteTimeDomainData(dataArray);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.fillRect(0, 0, waveformCanvas.width, waveformCanvas.height);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#00ff88';
+    ctx.beginPath();
+
+    const sliceWidth = waveformCanvas.width / bufferLength;
+    let x = 0;
+
+    for (let i = 0; i < bufferLength; i += 1) {
+        const v = dataArray[i] / 128.0;
+        const y = (v * waveformCanvas.height) / 2;
+
+        if (i === 0) {
+            ctx.moveTo(x, y);
+        } else {
+            ctx.lineTo(x, y);
+        }
+        x += sliceWidth;
+    }
+
+    ctx.lineTo(waveformCanvas.width, waveformCanvas.height / 2);
+    ctx.stroke();
+    animationFrameId = requestAnimationFrame(drawRecordingWaveform);
+}
+
+function renderWaveformFromFile(file) {
+    if (!waveformCanvas) return;
+    const reader = new FileReader();
+
+    reader.onload = async (event) => {
+        try {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            const arrayBuffer = event.target.result;
+            const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+            updateWaveformCanvas(audioBuffer);
+        } catch (error) {
+            console.warn('Unable to render waveform from file.', error);
+        }
+    };
+
+    reader.readAsArrayBuffer(file);
+}
+
+function updateWaveformCanvas(audioBuffer) {
+    if (!waveformCanvas) return;
+    const ctx = waveformCanvas.getContext('2d');
+    const channelData = audioBuffer.getChannelData(0);
+    const width = waveformCanvas.width;
+    const height = waveformCanvas.height;
+    const step = Math.ceil(channelData.length / width);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.fillRect(0, 0, width, height);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#55b5ff';
+    ctx.beginPath();
+
+    for (let i = 0; i < width; i += 1) {
+        const sample = channelData[i * step] * 0.8;
+        const y = (1 + sample) * height / 2;
+        if (i === 0) {
+            ctx.moveTo(i, y);
+        } else {
+            ctx.lineTo(i, y);
+        }
+    }
+
+    ctx.stroke();
+}
+
+function updatePitchCanvas(audioBuffer) {
+    if (!pitchCanvas) return;
+    const ctx = pitchCanvas.getContext('2d');
+    const channelData = audioBuffer.getChannelData(0);
+    const sampleRate = audioBuffer.sampleRate;
+    const pitch = estimatePitch(channelData, sampleRate);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.fillRect(0, 0, pitchCanvas.width, pitchCanvas.height);
+
+    const freqText = pitch ? `${Math.round(pitch)} Hz` : 'No pitch detected';
+    ctx.fillStyle = 'var(--text-primary)';
+    ctx.font = '700 18px var(--font-primary)';
+    ctx.fillText(freqText, 20, 32);
+
+    const barWidth = Math.min(pitch || 0, 300) / 300 * (pitchCanvas.width - 40);
+    ctx.fillStyle = 'rgba(124, 92, 255, 0.35)';
+    ctx.fillRect(20, 60, pitchCanvas.width - 40, 24);
+    ctx.fillStyle = 'rgba(124, 92, 255, 0.95)';
+    ctx.fillRect(20, 60, barWidth, 24);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+    ctx.fillText('Pitch value', 20, 110);
+}
+
+function estimatePitch(data, sampleRate) {
+    const size = 2048;
+    const buffer = data.subarray(0, Math.min(data.length, size));
+    let bestOffset = -1;
+    let bestCorrelation = 0;
+    const rms = Math.sqrt(buffer.reduce((sum, v) => sum + v * v, 0) / buffer.length);
+    if (rms < 0.01) return 0;
+
+    let lastCorrelation = 1;
+    for (let offset = 20; offset < 1000; offset += 1) {
+        let correlation = 0;
+        for (let i = 0; i < buffer.length - offset; i += 1) {
+            correlation += Math.abs(buffer[i] - buffer[i + offset]);
+        }
+        correlation = 1 - correlation / buffer.length;
+        if (correlation > 0.9 && correlation > lastCorrelation) {
+            bestCorrelation = correlation;
+            bestOffset = offset;
+        }
+        lastCorrelation = correlation;
+    }
+
+    if (bestOffset === -1) return 0;
+    return sampleRate / bestOffset;
+}
+
+function updateUploadStatus(message) {
+    const uploadStatus = document.getElementById('uploadStatus');
+    if (uploadStatus) {
+        uploadStatus.textContent = message;
+    }
 }
 
 function showDetectionResult(fakePercent, realPercent, confidence) {
@@ -774,6 +1413,7 @@ function showDetectionResult(fakePercent, realPercent, confidence) {
 
     const isFake = fakePercent > 50;
 
+    resultBox.style.display = 'block';
     resultBox.innerHTML = `
         <div class="result-badge ${isFake ? 'fake' : 'real'}">
             <i class="fas fa-${isFake ? 'exclamation-triangle' : 'check-circle'}"></i>
@@ -795,6 +1435,91 @@ function showDetectionResult(fakePercent, realPercent, confidence) {
             </div>
         </div>
     `;
+}
+
+function showHistoryDetail(id) {
+    const record = detectionHistory.getAll().find(item => item.id === id);
+    if (!record) return;
+
+    const modal = document.getElementById('historyDetailModal');
+    if (!modal) return;
+
+    modal.querySelector('.modal-title').textContent = `${record.fileName} · ${record.result.toUpperCase()}`;
+    modal.querySelector('#historyResult').innerHTML = `
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div><strong>Result:</strong> ${record.result.toUpperCase()}</div>
+            <div><strong>Confidence:</strong> ${record.confidence}%</div>
+            <div><strong>Fake Score:</strong> ${record.percentage}%</div>
+            <div><strong>Threat Level:</strong> ${record.threat}</div>
+            <div><strong>Engine:</strong> ${record.engine}</div>
+        </div>
+        <p style="margin-top: 12px; color: var(--text-secondary);">${record.reason || 'No additional analysis details available.'}</p>
+    `;
+
+    const audioPlayer = modal.querySelector('#historyAudioPlayer');
+    if (audioPlayer) {
+        if (record.audioDataUrl) {
+            audioPlayer.src = record.audioDataUrl;
+            audioPlayer.style.display = 'block';
+        } else {
+            audioPlayer.style.display = 'none';
+        }
+    }
+
+    const featuresEl = modal.querySelector('#historyFeatures');
+    if (featuresEl) {
+        if (record.features && Object.keys(record.features).length > 0) {
+            featuresEl.innerHTML = Object.entries(record.features).map(([key, value]) => `
+                <div><strong>${key}:</strong> ${value}</div>
+            `).join('');
+        } else {
+            featuresEl.innerHTML = '<p style="color: var(--text-secondary);">Feature details are not available for this record.</p>';
+        }
+    }
+
+    const waveformCanvas = modal.querySelector('#historyWaveform');
+    if (waveformCanvas && record.audioDataUrl) {
+        plotHistoryWaveform(record.audioDataUrl, waveformCanvas);
+    }
+
+    showModal('historyDetailModal');
+}
+
+function plotHistoryWaveform(audioUrl, canvas) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const audio = new Audio(audioUrl);
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const source = audioCtx.createMediaElementSource(audio);
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    source.connect(analyser);
+    analyser.connect(audioCtx.destination);
+
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    function draw() {
+        requestAnimationFrame(draw);
+        analyser.getByteFrequencyData(dataArray);
+        ctx.fillStyle = 'rgba(0,0,0,0.08)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const barWidth = (canvas.width / dataArray.length) * 2.5;
+        let x = 0;
+        for (let i = 0; i < dataArray.length; i += 1) {
+            const barHeight = dataArray[i] / 255 * canvas.height;
+            ctx.fillStyle = `rgba(0, 255, 136, ${dataArray[i] / 255})`;
+            ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+            x += barWidth + 1;
+        }
+    }
+
+    audio.play().catch(() => {});
+    draw();
+}
+
+function deleteHistoryEntry(id) {
+    detectionHistory.delete(id);
+    if (typeof populateHistoryTable === 'function') populateHistoryTable();
+    updateDashboardStats();
 }
 
 // ========================================

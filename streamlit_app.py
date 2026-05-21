@@ -1,11 +1,12 @@
 import io
 import os
+import tempfile
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from model import analyze_audio
+from model import analyze_audio, load_dataset
 
 
 def create_demo_dataset():
@@ -53,6 +54,23 @@ def analyze_uploaded_audio(uploaded_file):
     return result
 
 
+def load_dataset_from_upload(metadata_file, audio_dir, file_column='file', label_column='label'):
+    if metadata_file is None:
+        return None, None, None
+
+    with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(metadata_file.name)[1]) as temp_file:
+        temp_file.write(metadata_file.read())
+        temp_path = temp_file.name
+
+    try:
+        X, y, paths = load_dataset(temp_path, audio_dir, file_column=file_column, label_column=label_column)
+    finally:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+
+    return X, y, paths
+
+
 def main():
     st.set_page_config(page_title='Voice AI Analytics', layout='wide')
     st.title('Voice AI Detection Studio')
@@ -80,6 +98,27 @@ def main():
                 st.write('Threat level:', result['threat'])
 
                 st.progress(result['confidence'] / 100)
+
+        st.markdown('---')
+        st.subheader('Load a Real Dataset')
+        metadata_file = st.file_uploader('Upload dataset metadata file', type=['csv', 'tsv', 'txt'], key='metadata')
+        audio_dir = st.text_input('Audio directory path', value='datasets/audio', help='Enter the path to the audio files referenced in the metadata file.')
+        file_column = st.text_input('File column name', value='file', help='Column name for the audio file names in metadata.')
+        label_column = st.text_input('Label column name', value='label', help='Column name for the labels in metadata.')
+
+        if metadata_file is not None and audio_dir:
+            st.info('Loading dataset and extracting features. This may take a few minutes for large datasets.')
+            try:
+                X, y, paths = load_dataset_from_upload(metadata_file, audio_dir, file_column=file_column, label_column=label_column)
+                if X is not None and y is not None:
+                    st.success(f'Loaded {len(y)} audio examples from the dataset.')
+                    st.write('Label distribution:')
+                    st.bar_chart(pd.Series(y).value_counts().rename({0: 'real', 1: 'fake'}))
+                    st.write('Example audio file paths:')
+                    st.write(paths[:5])
+                    st.code(f'Use `python train.py --metadata {metadata_file.name} --audio_dir {audio_dir}` to train a model locally', language='bash')
+            except Exception as ex:
+                st.error(f'Failed to load dataset: {ex}')
 
     st.markdown('---')
     st.subheader('Example Dataset Notes')

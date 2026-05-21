@@ -6,7 +6,7 @@ from pathlib import Path
 from flask import Flask, jsonify, request, send_from_directory
 from werkzeug.utils import secure_filename
 
-from model import analyze_audio
+from model import analyze_audio, load_model
 
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_FOLDER = BASE_DIR / 'uploads'
@@ -17,6 +17,12 @@ UPLOAD_FOLDER.mkdir(exist_ok=True)
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 app.config['UPLOAD_FOLDER'] = str(UPLOAD_FOLDER)
+
+trained_model = load_model()
+if trained_model is not None:
+    print('Loaded trained model for inference.')
+else:
+    print('No trained model found. Falling back to default inference.')
 
 
 def allowed_file(filename):
@@ -60,7 +66,7 @@ def api_detect():
     save_path = UPLOAD_FOLDER / filename
     file.save(save_path)
 
-    result = analyze_audio(str(save_path))
+    result = analyze_audio(str(save_path), model=trained_model)
     timestamp = datetime.utcnow().isoformat() + 'Z'
     record = {
         'id': filename + '_' + timestamp.replace(':', '-'),

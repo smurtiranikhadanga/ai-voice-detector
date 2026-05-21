@@ -40,3 +40,13 @@ This project is a modern AI voice detection platform with a frontend UI, Flask b
 - The ML pipeline is a demo placeholder for fast prototyping.
 - Use real ASVspoof or FakeAVCeleb datasets for production model training.
 - `uploads/` is created automatically when Flask receives audio uploads.
+- Use `train.py` to train a `scikit-learn` classifier from labeled metadata and audio files.
+
+## Training with a Real Dataset
+1. Prepare a metadata CSV/TSV file with columns like `file,label`.
+2. Place the target audio files under a local dataset folder.
+3. Run:
+   ```powershell
+   python train.py --metadata path\to\metadata.csv --audio_dir path\to\audio_dir
+   ```
+4. Start the backend again and it will automatically load `trained_model.pkl` if present.

@@ -1,16 +1,15 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - AI Voice Detector</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Voice Detector Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
 </head>
 <body>
     <div class="dashboard-container">
-        <!-- SIDEBAR -->
         <aside class="sidebar">
             <div class="sidebar-logo">
                 <i class="fas fa-microphone-alt"></i> AiVoiceDetect
@@ -20,14 +19,6 @@
                     <i class="fas fa-chart-line"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="#" class="sidebar-item">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                    <span>Upload Audio</span>
-                </a>
-                <a href="#" class="sidebar-item">
-                    <i class="fas fa-waveform-lines"></i>
-                    <span>AI Detection</span>
-                </a>
                 <a href="history.html" class="sidebar-item">
                     <i class="fas fa-history"></i>
                     <span>Detection History</span>
@@ -35,10 +26,6 @@
                 <a href="statistics.html" class="sidebar-item">
                     <i class="fas fa-bar-chart"></i>
                     <span>Statistics</span>
-                </a>
-                <a href="#" class="sidebar-item">
-                    <i class="fas fa-bell"></i>
-                    <span>Notifications</span>
                 </a>
                 <a href="settings.html" class="sidebar-item">
                     <i class="fas fa-cog"></i>
@@ -48,7 +35,7 @@
                     <i class="fas fa-user"></i>
                     <span>Profile</span>
                 </a>
-                <hr style="border: none; border-top: 1px solid var(--border-color); margin: 20px 0;">
+                <hr style="border: none; border-top: 1px solid var(--border-color); margin: 20px 0;" />
                 <a href="#" class="sidebar-item" data-action="logout">
                     <i class="fas fa-sign-out-alt"></i>
                     <span>Logout</span>
@@ -56,196 +43,88 @@
             </nav>
         </aside>
 
-        <!-- MAIN CONTENT -->
-        <div style="grid-column: 2; display: flex; flex-direction: column; flex: 1; position: relative; z-index: 2; min-height: 100vh;">
-            <!-- TOP NAVBAR -->
-            <div class="dashboard-navbar">
+        <main class="dashboard-content">
+            <header class="dashboard-navbar">
                 <div class="navbar-search">
                     <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search detections...">
+                    <input type="text" placeholder="Search voice logs..." />
                 </div>
                 <div class="navbar-actions">
-                    <button class="navbar-icon" data-action="toggleTheme" title="Toggle theme">
-                        <i class="fas fa-moon"></i>
-                    </button>
-                    <button class="navbar-icon" title="Notifications">
-                        <i class="fas fa-bell"></i>
-                        <span class="notification-badge">3</span>
-                    </button>
+                    <button class="navbar-icon" data-action="toggleTheme"><i class="fas fa-moon"></i></button>
+                    <button class="navbar-icon"><i class="fas fa-bell"></i><span class="notification-badge">2</span></button>
                     <div class="user-menu">
-                        <div class="user-avatar">DU</div>
+                        <div class="user-avatar">AD</div>
                         <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
                     </div>
                 </div>
-            </div>
+            </header>
 
-            <!-- DASHBOARD CONTENT -->
-            <div class="dashboard-content">
-                <!-- PAGE TITLE -->
-                <div style="margin-bottom: 40px;">
-                    <h1 style="font-size: 28px; font-weight: 800; font-family: var(--font-display); margin-bottom: 10px;">
-                        <span class="gradient-text">Dashboard</span>
-                    </h1>
-                    <p style="color: var(--text-secondary);">Welcome back! Here's your AI voice detection overview.</p>
+            <section style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px 0;">
+                <div class="panel-header" style="margin-bottom: 24px;">
+                    <h1 style="font-size: 34px; font-weight: 800; font-family: var(--font-display); margin-bottom: 10px;">AI Voice Detection</h1>
+                    <p style="color: var(--text-secondary); font-size: 15px; max-width: 720px;">Upload, record, play back, and analyze voice data from one central control panel. The waveform and pitch meters help you inspect audio in real time.</p>
                 </div>
 
-                <!-- STATISTICS CARDS -->
-                <div class="dashboard-grid">
-                    <div class="stat-card">
-                        <div class="stat-label">Total Scans</div>
-                        <div class="stat-value" data-stat="totalScans">0</div>
-                        <div class="stat-change"><i class="fas fa-arrow-up"></i> 12% from last week</div>
+                <div class="audio-panel">
+                    <div class="chat-header">
+                        <div>
+                            <h2 class="chat-title">Voice Detection Control</h2>
+                            <p class="panel-subtitle">Upload or record audio, then play and analyze it instantly.</p>
+                        </div>
+                        <span class="panel-status"><i class="fas fa-signal"></i> Audio detector</span>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Fake Voices Detected</div>
-                        <div class="stat-value" data-stat="fakeVoices">0</div>
-                        <div class="stat-change negative"><i class="fas fa-arrow-down"></i> 5% from last week</div>
+
+                    <div class="audio-actions">
+                        <button class="btn-primary" data-action="upload"><i class="fas fa-upload"></i> Upload Voice</button>
+                        <button class="btn-secondary" data-action="record" type="button"><i class="fas fa-circle"></i> <span class="record-label">Record Voice</span></button>
+                        <button class="btn-outline" id="playAudioBtn" type="button" disabled><i class="fas fa-play"></i> Play Voice</button>
+                        <button class="btn-primary" data-action="analyze" type="button" disabled><i class="fas fa-flask"></i> Analyze Voice</button>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Real Voices</div>
-                        <div class="stat-value" data-stat="realVoices">0</div>
-                        <div class="stat-change"><i class="fas fa-arrow-up"></i> 8% from last week</div>
+
+                    <div class="upload-area" style="margin: 0 18px; min-height: 170px; display: grid; place-items: center; text-align: center; cursor: pointer;">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 32px; color: var(--primary-color); margin-bottom: 14px;"></i>
+                        <p style="font-weight: 600; color: var(--text-primary);">Drop audio here or click to upload</p>
+                        <p class="text-muted" style="margin-top: 6px;">Supports MP3, WAV, OGG, WEBM and other common voice formats.</p>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Accuracy Rate</div>
-                        <div class="stat-value" data-stat="accuracy">0</div>
-                        <div class="stat-change"><i class="fas fa-check"></i> Within expected range</div>
+
+                    <input type="file" accept="audio/*" hidden />
+
+                    <div class="upload-status-container">
+                        <p id="uploadStatus" class="text-muted">No audio selected yet.</p>
+                    </div>
+
+                    <div class="audio-player-wrap">
+                        <audio id="dashboardAudioPlayer" controls style="display: none; width: 100%; border-radius: 18px; background: rgba(255,255,255,0.04); margin-top: 16px;"></audio>
+                    </div>
+
+                    <div class="audio-grid">
+                        <div class="waveform-card">
+                            <div class="analysis-header"><h3 style="margin: 0;">Waveform</h3></div>
+                            <div class="waveform-wrap" style="margin-top: 14px;">
+                                <canvas id="dashboardWaveform" width="820" height="180" class="dashboard-waveform"></canvas>
+                            </div>
+                        </div>
+                        <div class="pitch-card">
+                            <div class="analysis-header"><h3 style="margin: 0;">Pitch Meter</h3></div>
+                            <canvas id="dashboardPitch" width="380" height="200" style="width: 100%; border-radius: 18px; background: rgba(255,255,255,0.04); margin-top: 14px;"></canvas>
+                            <p class="analysis-text" style="margin-top: 16px;">Real-time pitch estimation for selected or recorded audio. Use this to inspect frequency behavior during analysis.</p>
+                        </div>
+                    </div>
+
+                    <div class="analysis-panel">
+                        <div class="analysis-header"><h3 style="margin: 0;">Latest Analysis</h3></div>
+                        <p class="analysis-text" id="analysisSummary" style="margin-top: 14px;">Run analyze to display the latest detection summary here.</p>
+                        <div class="result-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-top: 22px;">
+                            <div class="status-card"><strong>Result</strong><p id="resultValue">None</p></div>
+                            <div class="status-card"><strong>Confidence</strong><p id="confidenceValue">0%</p></div>
+                            <div class="status-card"><strong>Action</strong><p id="actionValue">Awaiting analysis</p></div>
+                        </div>
                     </div>
                 </div>
-
-                <!-- UPLOAD SECTION -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <h3 class="panel-title">Upload Audio for Detection</h3>
-                    </div>
-                    <div class="upload-area">
-                        <i class="fas fa-cloud-upload-alt"></i>
-                        <p><strong>Drag and drop your audio file here</strong></p>
-                        <p class="text-muted">or click to select from your computer</p>
-                        <p class="text-muted" style="margin-top: 15px; font-size: 11px;">Supported formats: MP3, WAV, OGG, AAC, FLAC (Max 100MB)</p>
-                        <input type="file" accept="audio/*" style="display: none;">
-                    </div>
-
-                    <!-- Voice Recording Option -->
-                    <div style="margin-top: 20px; text-align: center;">
-                        <button class="btn-secondary" data-action="record" style="display: inline-flex;">
-                            <i class="fas fa-microphone"></i> Record Voice
-                        </button>
-                    </div>
-
-                    <!-- Detection Result -->
-                    <div class="result-box" style="display: none;"></div>
-                </div>
-
-                <!-- AUDIO WAVEFORM -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <h3 class="panel-title">Audio Waveform Analysis</h3>
-                    </div>
-                    <canvas id="waveformChart" style="width: 100%; height: 200px; border-radius: 8px; background: rgba(0, 255, 221, 0.02);"></canvas>
-                </div>
-
-                <!-- SHARE SECTION -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <h3 class="panel-title">Share Detection Results</h3>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 15px;">
-                        <button class="btn-outline" style="padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
-                            <i class="fab fa-whatsapp" style="font-size: 24px;"></i>
-                            <span style="font-size: 12px;">WhatsApp</span>
-                        </button>
-                        <button class="btn-outline" style="padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
-                            <i class="fab fa-telegram" style="font-size: 24px;"></i>
-                            <span style="font-size: 12px;">Telegram</span>
-                        </button>
-                        <button class="btn-outline" style="padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
-                            <i class="fab fa-linkedin" style="font-size: 24px;"></i>
-                            <span style="font-size: 12px;">LinkedIn</span>
-                        </button>
-                        <button class="btn-outline" style="padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
-                            <i class="fab fa-twitter" style="font-size: 24px;"></i>
-                            <span style="font-size: 12px;">Twitter</span>
-                        </button>
-                        <button class="btn-outline" style="padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
-                            <i class="fab fa-facebook" style="font-size: 24px;"></i>
-                            <span style="font-size: 12px;">Facebook</span>
-                        </button>
-                        <button class="btn-outline" style="padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
-                            <i class="fas fa-link" style="font-size: 24px;"></i>
-                            <span style="font-size: 12px;">Copy Link</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- RECENT ACTIVITY -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <h3 class="panel-title">Recent Detections</h3>
-                        <button class="panel-button">View All</button>
-                    </div>
-                    <div id="recentActivity" style="display: flex; flex-direction: column; gap: 15px;">
-                        <!-- Populated by JavaScript -->
-                    </div>
-                    <p style="text-align: center; color: var(--text-secondary); padding: 20px; font-size: 14px;">No detection history yet. Upload an audio file to get started!</p>
-                </div>
-            </div>
-        </div>
+            </section>
+        </main>
     </div>
 
     <script src="js/script.js"></script>
-    <script>
-        // Populate recent activity
-        function updateRecentActivity() {
-            const container = document.getElementById('recentActivity');
-            const detections = detectionHistory.getAll().slice(0, 5);
-            
-            if (detections.length === 0) return;
-            
-            container.innerHTML = detections.map(d => `
-                <div style="padding: 15px; background: rgba(0, 128, 255, 0.05); border-radius: 8px; border-left: 3px solid ${d.result === 'fake' ? '#ff006e' : '#00ff88'};">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                        <span style="font-weight: 600;">${d.fileName}</span>
-                        <span class="status-badge ${d.result === 'fake' ? 'failed' : 'completed'}">${d.result.toUpperCase()}</span>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; font-size: 12px;">
-                        <div><span style="color: var(--text-secondary);">Confidence:</span> ${d.confidence}%</div>
-                        <div><span style="color: var(--text-secondary);">Percentage:</span> ${d.percentage}%</div>
-                        <div><span style="color: var(--text-secondary);">Date:</span> ${formatDate(d.date)}</div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        updateRecentActivity();
-
-        // Draw waveform
-        const canvas = document.getElementById('waveformChart');
-        if (canvas) {
-            const ctx = canvas.getContext('2d');
-            canvas.width = canvas.offsetWidth;
-            canvas.height = canvas.offsetHeight;
-            
-            let time = 0;
-            function animate() {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.strokeStyle = '#0080ff';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                
-                for (let x = 0; x < canvas.width; x++) {
-                    const y = canvas.height / 2 + Math.sin(x * 0.02 + time) * 30;
-                    if (x === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-                
-                time += 0.1;
-                requestAnimationFrame(animate);
-            }
-            animate();
-        }
-    </script>
 </body>
 </html>
